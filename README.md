@@ -31,6 +31,11 @@ highlight names, and the Burp side strips the header before forwarding the reque
 5. Brave doesn't expose containers to extensions, so PwnBrave recognises them
    indirectly and can't read their names: the names in the popup are your own
    labels.
+6. Links opened in a new tab get the color of the tab they come from, because
+   Brave doesn't say which container a new tab is in until its page loads. If you
+   enabled Traffic Control in `brave://flags` and one of its rules moves the link
+   to another container, that first request gets the wrong color. In that case
+   turn off "Color links opened in a new tab" in the popup.
 
 ## Install
 
@@ -50,7 +55,8 @@ Tabs that are already open get picked up automatically.
 ## Use
 
 1. Open the target in a tab and move it into a container (right click the tab,
-   Open in container).
+   Open in container). From Brave 1.101 you can also pick a container for every
+   new tab, with "Open new tabs in" in `brave://settings/braveContent`.
 2. Load a URL in the container tab. PwnBrave can only recognise the container
    once a web page has loaded: on the new tab page or on `brave://` pages the
    color won't show up.
@@ -61,10 +67,21 @@ Tabs that are already open get picked up automatically.
 
 ![A tab in the Cyan container with the PwnBrave popup open](assets/containers-in-tabs.png)
 
+### Same page, other identities
+
+Once a container has a web page open, the popup can open more tabs in it. The
+arrow next to a container opens the current page there, and "Open this page in
+the other containers" does it for all of them at once: handy for checking what
+each user can see. Every request is tagged, the first one included.
+
 ### Colors
 
 `blue`, `cyan`, `green`, `yellow`, `orange`, `red`. New containers get the first
-free one, and after six it starts over.
+free one. After six, colors of closed containers are reused before those of open
+ones.
+
+Temporary containers show up in the popup too. "Forget closed one-offs" removes
+the closed containers you used only once and never renamed or recolored.
 
 Over HTTP/2 header names are lowercase by spec, so in Burp's history it shows up
 as `x-pwnfox-color`: search case-insensitively.

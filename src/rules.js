@@ -18,6 +18,8 @@ export const RESOURCE_TYPES = [
 ];
 
 const RULE_MAP_KEY = "ruleIds";
+const LINK_RULE_ID = 1;
+const FIRST_TAB_RULE_ID = 2;
 
 async function getMap() {
   return (await chrome.storage.session.get(RULE_MAP_KEY))[RULE_MAP_KEY] || {};
@@ -30,21 +32,36 @@ async function putMap(map) {
 function allocate(map, tabId) {
   if (map[tabId]) return map[tabId];
   const used = new Set(Object.values(map));
-  let id = 1;
+  let id = FIRST_TAB_RULE_ID;
   while (used.has(id)) id++;
   map[tabId] = id;
   return id;
 }
 
+const tagWith = color => ({
+  type: "modifyHeaders",
+  requestHeaders: [{ header: HEADER, operation: "set", value: color }]
+});
+
 export function buildRule(ruleId, tabId, color) {
   return {
     id: ruleId,
-    priority: 1,
-    action: {
-      type: "modifyHeaders",
-      requestHeaders: [{ header: HEADER, operation: "set", value: color }]
-    },
+    priority: 2,
+    action: tagWith(color),
     condition: { tabIds: [tabId], resourceTypes: RESOURCE_TYPES }
+  };
+}
+
+export function buildLinkRule(color, host, knownTabIds) {
+  return {
+    id: LINK_RULE_ID,
+    priority: 1,
+    action: tagWith(color),
+    condition: {
+      initiatorDomains: [host],
+      excludedTabIds: knownTabIds,
+      resourceTypes: ["main_frame"]
+    }
   };
 }
 
@@ -84,6 +101,13 @@ export async function setRule(tabId, color) {
     addRules: [buildRule(ruleId, tabId, color)]
   });
   await putMap(map);
+}
+
+export async function setLinkRule(source) {
+  await chrome.declarativeNetRequest.updateSessionRules({
+    removeRuleIds: [LINK_RULE_ID],
+    addRules: source ? [buildLinkRule(source.color, source.host, source.knownTabIds)] : []
+  });
 }
 
 export async function clearAll() {

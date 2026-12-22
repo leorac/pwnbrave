@@ -34,6 +34,7 @@ function renderCurrent() {
   const box = $("tab-state");
   box.replaceChildren();
   $("swatches").replaceChildren();
+  $("open-all").hidden = !c?.web || !state.containers.some(e => e.tabs && e.partitionId !== c.partitionId);
 
   if (!c) {
     $("tab-title").textContent = "no active tab";
@@ -82,6 +83,10 @@ function renderContainers() {
   const list = $("container-list");
   list.replaceChildren();
 
+  const disposable = state.containers.filter(e => e.disposable).length;
+  $("forget-disposable").hidden = !disposable;
+  $("forget-disposable").textContent = `Forget closed one-offs (${disposable})`;
+
   if (!state.containers.length) {
     list.append(el("li", {}, el("span", { className: "empty", textContent: "no container seen yet" })));
     $("registry-hint").textContent = "Open a tab in a Brave container: it will show up here with its own color.";
@@ -109,7 +114,16 @@ function renderContainers() {
     const forget = el("button", { className: "forget", textContent: "×", title: "Forget this container" });
     forget.addEventListener("click", () => act({ kind: "forgetContainer", partitionId: entry.partitionId }));
 
-    list.append(el("li", {}, dot, input, count, forget));
+    const openHere = el("button", {
+      className: "open-here",
+      textContent: "↗",
+      title: entry.tabs ? "Open the current page in this container" : "Open a web page in this container first",
+      disabled: !entry.tabs || !state.current?.web
+    });
+    openHere.addEventListener("click", () =>
+      act({ kind: "openInContainer", partitionId: entry.partitionId, tabId: state.current.tabId }));
+
+    list.append(el("li", {}, dot, input, count, openHere, forget));
   }
   $("registry-hint").textContent = "Colors stay bound to the container across browser restarts.";
 }
@@ -136,6 +150,7 @@ function render() {
   $("enabled").checked = s.enabled;
   $("proxy-enabled").checked = s.proxyEnabled;
   $("proxy-loopback").checked = s.proxyLoopback;
+  $("color-links").checked = s.colorLinks;
   if (document.activeElement !== $("proxy-target")) $("proxy-target").value = s.proxyTarget;
 
   renderCurrent();
@@ -157,6 +172,10 @@ function debounced(fn, ms) {
 $("enabled").addEventListener("change", e => patch({ enabled: e.target.checked }));
 $("proxy-enabled").addEventListener("change", e => patch({ proxyEnabled: e.target.checked }));
 $("proxy-loopback").addEventListener("change", e => patch({ proxyLoopback: e.target.checked }));
+
+$("color-links").addEventListener("change", e => patch({ colorLinks: e.target.checked }));
+$("open-all").addEventListener("click", () => act({ kind: "openInAll", tabId: state.current.tabId }));
+$("forget-disposable").addEventListener("click", () => act({ kind: "forgetDisposable" }));
 
 const saveTarget = () => {
   const value = $("proxy-target").value;

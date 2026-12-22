@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0
+
+- Open the current page in another container from the popup, or in all of them at
+  once.
+- Links opened in a new tab from a container are tagged from the first request.
+  It can be turned off in the popup.
+- "Forget closed one-offs" in the popup clears what temporary containers leave
+  behind.
+- After six containers, colors of closed ones are reused before those of open
+  ones.
+
 ## 0.4.0
 
 Initial public release.

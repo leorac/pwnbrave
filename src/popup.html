@@ -18,6 +18,7 @@
     <div class="tab-title" id="tab-title">-</div>
     <div class="state" id="tab-state">-</div>
     <div class="swatches" id="swatches"></div>
+    <button class="ghost wide" id="open-all" hidden>Open this page in the other containers</button>
   </section>
 
   <section>
@@ -39,7 +40,12 @@
   <section>
     <div class="label">Known containers</div>
     <ul id="container-list"></ul>
+    <button class="ghost" id="forget-disposable" hidden></button>
     <div class="hint" id="registry-hint"></div>
+    <label class="check">
+      <input type="checkbox" id="color-links">
+      Color links opened in a new tab
+    </label>
   </section>
 
   <button class="ghost wide" id="open-status">Open status page</button>

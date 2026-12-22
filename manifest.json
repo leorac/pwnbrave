@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "PwnBrave",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "One color per Brave container, sent to Burp as X-PwnFox-Color. Nothing is tagged outside containers. Also controls the profile proxy.",
   "minimum_chrome_version": "120",
   "permissions": [
@@ -30,6 +30,17 @@
       "run_at": "document_start",
       "all_frames": false,
       "match_about_blank": false
+    },
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "src/menu.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
     }
   ],
   "web_accessible_resources": [

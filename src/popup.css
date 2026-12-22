@@ -193,6 +193,21 @@ li .forget {
   padding: 2px 4px;
 }
 li .forget:hover { color: #ff8a80; }
+li .open-here {
+  flex: none;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  padding: 2px 4px;
+}
+li .open-here:hover:enabled { color: var(--accent); }
+li .open-here:disabled { opacity: .3; cursor: default; }
 li .dot.clickable { cursor: pointer; }
 
 button.ghost.wide { width: 100%; padding: 6px; margin-bottom: 6px; }
+button.ghost[hidden] { display: none; }
+#open-all { margin-bottom: 0; }
+#forget-disposable { margin-top: 6px; }
